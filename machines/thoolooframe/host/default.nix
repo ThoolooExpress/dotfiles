@@ -7,6 +7,7 @@
   pkgs,
   modules,
   secrets,
+  lib,
   ...
 }:
 
@@ -17,6 +18,7 @@
     "${modules}/common/host"
     "${modules}/common-desktop-nixos/host"
     "${modules}/workflows/luks-cryptenroll"
+    "${modules}/programs/virt-manager"
   ];
 
   # Unclear if this is necessary, but can't hurt, right?
@@ -44,7 +46,8 @@
   };
 
   # Locale / TZ
-  time.timeZone = "America/New_York";
+  # Use the UI to set the time zone.
+  time.timeZone = lib.mkDefault null;
   i18n.defaultLocale = "en_US.UTF-8";
   i18n.extraLocaleSettings = {
     LC_ADDRESS = "en_US.UTF-8";

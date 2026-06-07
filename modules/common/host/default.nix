@@ -15,7 +15,7 @@
   users.users.thoolooexpress = {
     isNormalUser = true;
     description = "Richard Morrill";
-    extraGroups = [ "networkmanager" "wheel" ];
+    extraGroups = [ "networkmanager" "wheel" "libvirtd"];
     openssh.authorizedKeys.keys = [
       # thooloohive key
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF1LG36pG0TZnU5A+8gXv7un2S13jprcFL3Zb2r7qCn1 morrill@thoolooexpress.com"

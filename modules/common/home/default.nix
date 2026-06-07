@@ -19,5 +19,6 @@
     pkgs.nerd-fonts.fira-code
     pkgs.git
     pkgs.tmux
+    pkgs.p7zip
   ];
 }

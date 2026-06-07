@@ -22,5 +22,7 @@
     OPENROUTER_API_KEY = "$(cat ${config.age.secrets.thoolooframe-openrouter-key.path})";
   };
 
+  programs.calibre.enable = true;
+
   services.ssh-agent.enable = true;
 }
