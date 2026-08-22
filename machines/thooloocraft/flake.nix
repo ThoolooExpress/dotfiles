@@ -12,13 +12,8 @@
       inputs.home-manager.follows = "home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    # gVisor is pinned because of a build issue in the unstable branch.
-    # TODO: Remove once https://github.com/NixOS/nixpkgs/pull/503624 is merged.
-    pinnedGvisorVersion = {
-      url = "github:nixos/nixpkgs/e6f23dc08d3624daab7094b701aa3954923c6bbb";
-    };
     lanzaboote = {
-      url = "github:nix-community/lanzaboote/v1.0.0";
+      url = "github:nix-community/lanzaboote/v1.1.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     modules.url = "path:../../modules";
@@ -33,7 +28,6 @@
       self,
       nixpkgs,
       home-manager,
-      pinnedGvisorVersion,
       agenix,
       lanzaboote,
       modules,
@@ -41,9 +35,6 @@
       ...
     }:
     let
-      pinnedGvisor = final: prev: {
-        gvisor = pinnedGvisorVersion.legacyPackages.${prev.system}.gvisor;
-      };
       lib = nixpkgs.lib;
     in
     {
@@ -68,12 +59,6 @@
           };
           modules = [
             ./host
-            (
-              { config, pkgs, ... }:
-              {
-                nixpkgs.overlays = [ pinnedGvisor ];
-              }
-            )
             agenix.nixosModules.default
             {
               environment.systemPackages = [ agenix.packages.x86_64-linux.default ];

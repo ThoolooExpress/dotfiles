@@ -4,7 +4,7 @@
   age.secrets.thooloocraft-photoprism-default-admin-password.file = "${secrets}/thooloocraft-photoprism-default-admin-password.age";
   virtualisation.oci-containers.containers = {
     photoprism = {
-      image = "docker.io/photoprism/photoprism@sha256:3f6ea7ddab2008a7aa13c9c489fe9978dcedd0eda441be488a3e1cf023542f50";
+      image = "docker.io/photoprism/photoprism@sha256:0f85369636ad99ca9a1c33f2d04df6c590802d16b7c33b4a1ea026b595be06d1";
       autoStart = true;
       extraOptions = [ "--runtime=runsc" ];
       ports = [

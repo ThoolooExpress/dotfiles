@@ -17,7 +17,6 @@
     "${modules}/common/host"
     "${modules}/programs/podman"
     "${modules}/services/avahi"
-    "${modules}/services/crafty-controller"
     "${modules}/workflows/luks-cryptenroll"
   ];
 
@@ -82,6 +81,14 @@
     domains = [ "fuck-dynasty.thoolooexpress.com" ];
     zone = "thoolooexpress.com";
     ssl = true;
+  };
+
+  services.immich = {
+    enable = true;
+    port = 2283;
+    host = "0.0.0.0";
+    openFirewall = true;
+    mediaLocation = "/mnt/data/immich";
   };
 
   environment.systemPackages = with pkgs; [
