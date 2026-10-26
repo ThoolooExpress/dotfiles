@@ -97,7 +97,8 @@ Conflicts non-blocking: rebase succeeds even with conflicts. Stored as state in
 commit, not file markers. Fix later: `jj new` → resolve → `jj squash`.
 
 Pager: Many `jj` commands will open interactive pager if command output exceeds
-terminal dimensions. Disable with `--no-pager` flag.
+terminal dimensions. Disable with `--no-pager` flag. For `jj diff`, also pass
+`--git` to force a text output (otherwise, will try to open a tab in my IDE).
 
 Editors: Many `jj` commands will open an interactive editor to edit commit
 descriptions (for e.g. `jj commit`). Sometimes this is conditional (for e.g.
@@ -142,6 +143,10 @@ Editing files in working copy mutates the working copy commit. Do not pollute
 commits with unrelated changes. `jj new` to get a fresh commit that depends on
 the current working copy commit.
 
+If current working copy commit is empty and has no description, no need to run
+`jj new`, just start editing. If there is preexisting work in the working
+directory, ALWAYS run `jj new` first to preserve it.
+
 </working_copy>
 
 <stray-changes>
@@ -150,6 +155,10 @@ Improper use of `jj` commands can leave empty changes in the middle of the
 active chain / or extraneous changes off to the side. Remove changes you
 erroneously create with `jj abandon` (but verify that they really were made in
 error by you first.)
+
+Never leave empty, anonymous changes in the middle of the commit history. Empty,
+anonymous changes should only exist at the tip of the chain to show that the
+working directory is clean.
 
 </stray-changes>
 
@@ -186,8 +195,29 @@ pausing.
 
 Reviewing PRs and responding to review on your PRs:
 
-Post comments only after user approve; stage in temporary markdown file for user
-to review / edit. Edit code now; push to GitHub only after user approve.
+Post comments only after user approve; stage in temporary markdown file
+(/tmp/<pr-number>-comments.md) for user to review / edit. Edit code now; push to
+GitHub only after user approve.
+
+Format of temporary markdown file:
+
+```markdown
+# Staged comments for [PR <NUMBER>](link)
+
+## Short title summarizing
+
+(Only if it's a reply) In reply to <link>
+
+<yyyy-mm-dd hh:mm:ss> @Github_Username:
+
+> Quote comments in thread we're replying to
+
+repeat quote block for full conversation thread...
+
+Write the reply here...
+
+Action: (Resolve|Reply Only)
+```
 
 Unless user says otherwise, PRs stay single-commit; squash + push.
 
@@ -222,8 +252,8 @@ before review / merge process can continue.
 Use the `personal-change-description-style` and `pr-description-links` skills if
 available. These skills are very heavy; only load them if you are actually going
 to write or edit a change description. Keep change descriptions up-to-date as
-the code changes. Commit / PR descriptions should mirror each other if they
-correspond 1:1.
+the code changes. Commit / PR descriptions should mirror each other if PR is
+single-commit.
 
 </change-descriptions>
 
@@ -233,8 +263,9 @@ Preferred style: Wrap lines at 80 characters. Run formatter configured by repo.
 If outside established repo, run prettier / mdformat if available.
 
 Exception: If existing content doesn't comply with preferred style, match
-existing instead of reformatting an entire file unprompted. OK to reformat only
-if specifically requested or if edits would change more than 75% of file.
+existing instead of reformatting an entire file unprompted. OK to reformat
+existing content only if specifically requested or if edits would change more
+than 75% of file.
 
 </markdown>
 
@@ -246,12 +277,15 @@ if specifically requested or if edits would change more than 75% of file.
   - Option 1: Use flags like `--no-pager` / override `EDITOR` variable to avoid
     getting stuck in pager.
   - Option 2: Run under tmux.
-- Async execution: Run long commands under tmux, continue work in parallel /
-  check in on progress as they run.
+- Async execution: Run any commands expected to take more than 60 seconds under
+  tmux, continue work in parallel / check in on progress as they run. If running
+  async, no hard timeout needed, but kill and retry if commands seem stalled
+  after expected execution time exceeded.
 - Scope find / grep commands carefully. NEVER use large scopes such as "/" or
   "$HOME". These trigger security prompts and will hang our session. Prefer to
   make educated guesses as to where files might be, run narrow find commands,
-  and only increase scope if more targeted guesses fail.
+  and only increase scope if more targeted guesses fail. BETTER TO GUESS AND BE
+  WRONG THAN HANG THE SESSION.
 
 </running-commands>
 
@@ -293,6 +327,6 @@ ALWAYS:
 - Study existing code first.
 - Stop after 3 failures. Reassess.
 - Use jj if available.
-- Set timeout for commands.
+- Set timeout for synchronous commands.
 
 </core-rules>

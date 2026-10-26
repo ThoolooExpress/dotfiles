@@ -16,13 +16,15 @@
         pkgs.vscode-marketplace.foxundermoon.shell-format
         jnoortheen.nix-ide
         redhat.vscode-yaml
+        redhat.java
         timonwong.shellcheck
         llvm-vs-code-extensions.vscode-clangd
         tamasfe.even-better-toml
         davidanson.vscode-markdownlint
         ms-kubernetes-tools.vscode-kubernetes-tools
         esbenp.prettier-vscode
-        pbkit.vscode-pbkit
+        ianandhum.protobuf-support
+        esbenp.prettier-vscode
 
         # General dev tools
         dnut.rewrap-revived
