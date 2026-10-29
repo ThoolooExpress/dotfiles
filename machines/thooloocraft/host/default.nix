@@ -14,6 +14,7 @@
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
     ./services/photoprism
+    ./services/hermes
     "${modules}/common/host"
     "${modules}/programs/podman"
     "${modules}/services/avahi"

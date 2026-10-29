@@ -23,9 +23,6 @@
   boot.kernelModules = [ ];
   boot.extraModulePackages = [ ];
 
-  boot.initrd.systemd.enable = true;
-
-
   # Software RAID
   boot.initrd.services.swraid = {
     enable = true;

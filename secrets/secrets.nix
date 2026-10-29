@@ -11,4 +11,5 @@ in {
   "thoolooexpress-login-hashed-password.age".publicKeys = users ++ systems;
   "thooloocraft-photoprism-default-admin-password.age".publicKeys = users ++ [thooloocraft-system];
   "thoolooframe-openrouter-key.age".publicKeys = [thoolooframe-user];
+  "thooloocraft-hermes-env.age".publicKeys = users ++ [thooloocraft-system];
 }

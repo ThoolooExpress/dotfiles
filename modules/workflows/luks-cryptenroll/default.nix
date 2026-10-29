@@ -36,7 +36,6 @@ in
 
   config = lib.mkIf cfg.enable {
     # Use systemd stage-1 for proper LUKS TPM2 verification
-    boot.initrd.systemd.enable = true;
 
     # Set up each device as an initrd LUKS volume
     boot.initrd.luks.devices = lib.mapAttrs (

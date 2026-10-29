@@ -9,11 +9,14 @@
     };
     agenix = {
       url = "github:ryantm/agenix";
-      inputs.home-manager.follows = "home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     lanzaboote = {
       url = "github:nix-community/lanzaboote/v1.1.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    hermes-agent = {
+      url = "github:NousResearch/hermes-agent";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     modules.url = "path:../../modules";
@@ -32,6 +35,7 @@
       lanzaboote,
       modules,
       secrets,
+      hermes-agent,
       ...
     }:
     let
@@ -64,6 +68,7 @@
               environment.systemPackages = [ agenix.packages.x86_64-linux.default ];
             }
             lanzaboote.nixosModules.lanzaboote
+            hermes-agent.nixosModules.default
           ];
         };
       };
