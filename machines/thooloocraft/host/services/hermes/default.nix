@@ -7,25 +7,28 @@
 }:
 
 let
-  # Pin a static UID so DOCKER_HOST can reference /run/user/<uid>/podman/podman.sock cleanly
   hermesUid = 985;
+  hermesSocket = "unix:///run/user/${toString hermesUid}/podman/podman.sock";
+  dashboardPort = 9120;
 in
 {
-  # Ensure the user-level podman.socket is installed for lingered users
-  systemd.user.sockets.podman.wantedBy = [ "sockets.target" ];
+  # 1. Rootless Podman user service for uid 985 (needed because thooloocraft uses rootful Podman + runsc elsewhere)
+  systemd.user.services.podman = {
+    enable = true;
+    description = "Podman API Service";
+    wantedBy = [ "default.target" ];
+    path = [
+      "/run/wrappers"
+      pkgs.podman
+      pkgs.fuse-overlayfs
+    ];
+  };
 
+  # Extend upstream's auto-created `hermes` user with a fixed UID, linger, and subUID/subGID ranges
   users.groups.hermes.gid = hermesUid;
   users.users.hermes = {
-    isSystemUser = true;
     uid = hermesUid;
-    group = "hermes";
-    home = "/var/lib/hermes";
-    createHome = true;
-
-    # Keep user-manager running at boot for rootless podman.socket + hermes cron
     linger = true;
-
-    # Required for rootless Podman user namespaces (65,536 subordinate IDs)
     subUidRanges = [
       {
         startUid = 200000;
@@ -41,16 +44,23 @@ in
   };
 
   age.secrets.thooloocraft-hermes-env.file = "${secrets}/thooloocraft-hermes-env.age";
+  networking.firewall.allowedTCPPorts = [ dashboardPort ];
+
+  # 2. Upstream Hermes NixOS module handles user/dirs, config.yaml, PATH, and the dashboard service
   services.hermes-agent = {
     enable = true;
     container.enable = false;
     addToSystemPackages = true;
-
-    # Point Hermes's docker CLI strictly at its own unprivileged Podman socket
-    environment = {
-      DOCKER_HOST = "unix:///run/user/${toString hermesUid}/podman/podman.sock";
-    };
+    workingDirectory = "/var/lib/hermes/workspace";
+    extraPackages = [ pkgs.podman ];
     environmentFiles = [ config.age.secrets.thooloocraft-hermes-env.path ];
+
+    # Native upstream option: runs the dashboard backend instead of needing a custom unit
+    backend = {
+      mode = "dashboard";
+      host = "0.0.0.0";
+      port = dashboardPort;
+    };
 
     settings = {
       model.default = "z-ai/glm-5.3-flash";
@@ -59,11 +69,11 @@ in
         docker_image = "ubuntu:24.04";
         docker_volumes = [
           "/var/lib/hermes/workspace:/workspace"
+          "/var/lib/hermes/workspace:/var/lib/hermes/workspace"
         ];
         docker_mount_cwd_to_workspace = false;
         docker_persist_across_processes = true;
         docker_orphan_reaper = true;
-        # Lock down sandbox container capabilities & network egress
         docker_extra_args = [
           "--cap-drop=ALL"
           "--security-opt=no-new-privileges"
@@ -73,21 +83,18 @@ in
     };
   };
 
-  # Belt-and-suspenders: isolate the native Hermes Python harness itself on the host
+  # 3. Only the two things upstream can't know: your rootless socket path and your sensitive host paths
   systemd.services.hermes-agent = {
-    path = [ pkgs.podman ];
     after = [ "user@${toString hermesUid}.service" ];
     wants = [ "user@${toString hermesUid}.service" ];
+    environment = {
+      XDG_RUNTIME_DIR = "/run/user/${toString hermesUid}";
+      DOCKER_HOST = hermesSocket;
+      CONTAINER_HOST = hermesSocket;
+    };
     serviceConfig = {
-      ProtectSystem = "strict";
       ProtectHome = lib.mkForce true;
-      PrivateTmp = true;
-      NoNewPrivileges = true;
-      ReadWritePaths = [
-        "/var/lib/hermes"
-        "/run/user/${toString hermesUid}/podman"
-      ];
-      # Explicitly hide sensitive host mounts (adjust paths to match thooloocraft)
+      ReadWritePaths = [ "/run/user/${toString hermesUid}/podman" ];
       InaccessiblePaths = [
         "/home"
         "/mnt/data"
