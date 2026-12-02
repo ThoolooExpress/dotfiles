@@ -17,7 +17,8 @@
     };
     hermes-agent = {
       url = "github:NousResearch/hermes-agent";
-      inputs.nixpkgs.follows = "nixpkgs";
+      # TODO: Switch back to follows when https://github.com/NousResearch/hermes-agent/pull/152542 merges and reaches unstable.
+      inputs.nixpkgs.url = "github:NixOS/nixpkgs/f9a75f41be3a74eab55d3a7679d34ad6cc0da977"; # patchelf 0.19.2
     };
     modules.url = "path:../../modules";
     secrets = {

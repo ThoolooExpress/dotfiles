@@ -13,8 +13,9 @@
   imports = [
     # Include the results of the hardware scan.
     ./hardware-configuration.nix
-    ./services/photoprism
-    ./services/hermes
+    # TODO: Delete (with full module) if I end up switching to immich full time
+    # ./services/photoprism
+    # ./services/hermes
     "${modules}/common/host"
     "${modules}/programs/podman"
     "${modules}/services/avahi"
