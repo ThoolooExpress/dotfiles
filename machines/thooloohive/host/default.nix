@@ -2,20 +2,25 @@
 # your system. Help is available in the configuration.nix(5) man page, on
 # https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
 
-{ config, pkgs, lib, modules, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  modules,
+  ...
+}:
 
 {
-  imports =
-    [ # Include the results of the hardware scan.
-      ./hardware-configuration.nix
+  imports = [
+    # Include the results of the hardware scan.
+    ./hardware-configuration.nix
     "${modules}/common/host"
     "${modules}/common-desktop-nixos/host"
     "${modules}/services/openssh"
-    ];
+  ];
 
   # Temporarily allow mutable users until I get agenix passwords working again
   users.mutableUsers = lib.mkForce true;
-
 
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
@@ -24,7 +29,8 @@
   # Use latest kernel.
   boot.kernelPackages = pkgs.linuxPackages_latest;
 
-  boot.initrd.luks.devices."luks-2153a30b-6668-46d4-99a1-4050a940fb74".device = "/dev/disk/by-uuid/2153a30b-6668-46d4-99a1-4050a940fb74";
+  boot.initrd.luks.devices."luks-2153a30b-6668-46d4-99a1-4050a940fb74".device =
+    "/dev/disk/by-uuid/2153a30b-6668-46d4-99a1-4050a940fb74";
   networking.hostName = "thooloohive"; # Define your hostname.
 
   # Enable networking
@@ -85,6 +91,16 @@
 
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
+
+  programs.steam = {
+    enable = true;
+    remotePlay.openFirewall = true;
+    dedicatedServer.openFirewall = true;
+    extraCompatPackages = [
+      pkgs.proton-ge-bin
+    ];
+  };
+  programs.gamemode.enable = true;
 
   system.stateVersion = "26.11"; # Did you read the comment?
 }
