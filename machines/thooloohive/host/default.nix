@@ -102,5 +102,7 @@
   };
   programs.gamemode.enable = true;
 
+  age.identityPaths = [ "/root/age_host_key.txt" ];
+
   system.stateVersion = "26.11"; # Did you read the comment?
 }
