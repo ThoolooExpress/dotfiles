@@ -20,6 +20,7 @@
     "${modules}/programs/podman"
     "${modules}/services/avahi"
     "${modules}/workflows/luks-cryptenroll"
+    "${modules}/service/openssh"
   ];
 
   workflows.luksCryptenroll = {
@@ -55,15 +56,6 @@
     LC_PAPER = "en_US.UTF-8";
     LC_TELEPHONE = "en_US.UTF-8";
     LC_TIME = "en_US.UTF-8";
-  };
-
-  # Enable the OpenSSH daemon.
-  services.openssh.enable = true;
-  services.openssh.settings = {
-    AllowAgentForwarding = true;
-    PasswordAuthentication = false;
-    PermitRootLogin = "no";
-    KbdInteractiveAuthentication = false;
   };
 
   # Open ports in the firewall.
