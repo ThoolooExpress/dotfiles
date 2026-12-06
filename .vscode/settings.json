@@ -27,6 +27,7 @@
         "activityBar.activeBorder": "#e7e7e7",
         "activityBarTop.activeBorder": "#e7e7e7",
         "statusBar.inactiveBackground": "#3b026c"
+        "titleBar.inactiveForeground": "#e7e7e799"
     },
     "peacock.color": "#3b026c"
 }

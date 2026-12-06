@@ -18,7 +18,7 @@
     extraGroups = [ "networkmanager" "wheel" "libvirtd"];
     openssh.authorizedKeys.keys = [
       # thooloohive key
-      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIF1LG36pG0TZnU5A+8gXv7un2S13jprcFL3Zb2r7qCn1 morrill@thoolooexpress.com"
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC5br5i9Np1ssn9h0soGQ6059CIBH4QL9yRq4s8buHPT thoolooexpress@thooloohive.fuck-dynasty.thoolooexpress.com"
       # thoolooframe key
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMhNwHLC4plBDsVdPDChGlxwTCr6/WS5hsK7D6tbDmJd thoolooexpress@thoolooframe"
     ];
