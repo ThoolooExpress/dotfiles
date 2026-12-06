@@ -7,6 +7,7 @@
   pkgs,
   lib,
   modules,
+  secrets,
   ...
 }:
 
@@ -19,8 +20,11 @@
     "${modules}/services/openssh"
   ];
 
-  # Temporarily allow mutable users until I get agenix passwords working again
-  users.mutableUsers = lib.mkForce true;
+  age.identityPaths = [ "/root/age_host_key.txt" ];
+  age.secrets.thoolooexpress-login-hashed-password-2.file =
+    "${secrets}/thoolooexpress-login-hashed-password-2.age";
+  users.users.thoolooexpress.hashedPasswordFile =
+    config.age.secrets.thoolooexpress-login-hashed-password-2.path;
 
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
@@ -101,8 +105,6 @@
     ];
   };
   programs.gamemode.enable = true;
-
-  age.identityPaths = [ "/root/age_host_key.txt" ];
 
   system.stateVersion = "26.11"; # Did you read the comment?
 }
