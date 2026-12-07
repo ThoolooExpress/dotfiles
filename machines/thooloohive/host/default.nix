@@ -21,8 +21,7 @@
   ];
 
   age.identityPaths = [ "/root/age_host_key.txt" ];
-  age.secrets.thoolooexpress-login-hashed-password-2.file =
-    "${secrets}/thoolooexpress-login-hashed-password-2.age";
+  age.secrets.thoolooexpress-login-hashed-password-2.file = "${secrets}/thoolooexpress-login-hashed-password-2.age";
   users.users.thoolooexpress.hashedPasswordFile =
     config.age.secrets.thoolooexpress-login-hashed-password-2.path;
 
@@ -88,6 +87,26 @@
     pulse.enable = true;
     # If you want to use JACK applications, uncomment this
     # jack.enable = true;
+
+    wireplumber.extraConfig."99-disable-suspend" = {
+      "monitor.alsa.rules" = [
+        {
+          matches = [
+            {
+              "node.name" = "~alsa_input.*";
+            }
+            {
+              "node.name" = "~alsa_output.*";
+            }
+          ];
+          actions = {
+            update-props = {
+              "session.suspend-timeout-seconds" = 0;
+            };
+          };
+        }
+      ];
+    };
   };
 
   # Install firefox.
