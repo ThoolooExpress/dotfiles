@@ -38,6 +38,13 @@
 
   # Enable networking
   networking.networkmanager.enable = true;
+  
+  # Resolve .local domains with mDNS
+  services.avahi = {
+    enable = true;
+    nssmdns4 = true;
+    nssmdns6 = true;
+  };
 
   # Set your time zone.
   time.timeZone = "America/New_York";
