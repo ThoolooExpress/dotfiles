@@ -18,12 +18,22 @@
     "${modules}/common/host"
     "${modules}/common-desktop-nixos/host"
     "${modules}/services/openssh"
+    "${modules}/services/coding-agent-user"
+    "${modules}/services/openrouter-proxy"
   ];
 
   age.identityPaths = [ "/root/age_host_key.txt" ];
   age.secrets.thoolooexpress-login-hashed-password-2.file = "${secrets}/thoolooexpress-login-hashed-password-2.age";
   users.users.thoolooexpress.hashedPasswordFile =
     config.age.secrets.thoolooexpress-login-hashed-password-2.path;
+
+  # Set up Podman (I only use rootless)
+  virtualisation.containers.enable = true;
+  virtualisation.podman = {
+    enable = true;
+    dockerCompat = true;
+    defaultNetwork.settings.dns_enabled = true;
+  };
 
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
@@ -38,7 +48,7 @@
 
   # Enable networking
   networking.networkmanager.enable = true;
-  
+
   # Resolve .local domains with mDNS
   services.avahi = {
     enable = true;
@@ -56,7 +66,7 @@
     LC_ADDRESS = "en_US.UTF-8";
     LC_IDENTIFICATION = "en_US.UTF-8";
     LC_MEASUREMENT = "en_US.UTF-8";
-    LC_MONETARY = "en_US.UTF-8";
+    LC_MONETARY = "en_US.UTF-8"; # Set up a Caddy proxy to broker access to OpenRouter
     LC_NAME = "en_US.UTF-8";
     LC_NUMERIC = "en_US.UTF-8";
     LC_PAPER = "en_US.UTF-8";
@@ -131,6 +141,32 @@
     ];
   };
   programs.gamemode.enable = true;
+
+  # Create a separate user for my coding agents because I'm not a careless
+  # idiot, just a tasteless asshole.
+  services.coding-agent-user = {
+    enable = true;
+    allowedUsers = [ "thoolooexpress" ];
+    agentPackages = [ pkgs.llm-agents.pi ];
+    extraGroups = [ "openrouter-proxy" ];
+    homeManagerModules = [
+      {
+        programs.pi-coding-agent = {
+          enable = true;
+          package = pkgs.llm-agents.pi;
+        };
+      }
+      "${modules}/services/openrouter-proxy/pi-extension"
+      "${modules}/programs/pi-coding-agent"
+    ];
+  };
+
+  # Set up a Caddy proxy to broker access to OpenRouter
+  age.secrets.thooloohive-openrouter-key.file = "${secrets}/thooloohive-openrouter-key.age";
+  services.openrouter-proxy = {
+    enable = true;
+    tokenFile = config.age.secrets.thooloohive-openrouter-key.path;
+  };
 
   system.stateVersion = "26.11"; # Did you read the comment?
 }

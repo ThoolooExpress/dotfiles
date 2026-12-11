@@ -1,5 +1,5 @@
 {
-  description = "thoolooframe (Personal Laptop)";
+  description = "thooloohive (gaming pc / workstation)";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
@@ -24,6 +24,10 @@
       url = "path:../../secrets";
       flake = false;
     };
+    llm-agents = {
+      url = "github:numtide/llm-agents.nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -36,34 +40,13 @@
       modules,
       secrets,
       lanzaboote,
+      llm-agents,
       ...
     }:
     let
       lib = nixpkgs.lib;
     in
     {
-      homeConfigurations = {
-        "thoolooexpress" = home-manager.lib.homeManagerConfiguration {
-          pkgs = import nixpkgs {
-            system = "x86_64-linux";
-            config.allowUnfree = true;
-          };
-          extraSpecialArgs = {
-            inherit modules secrets;
-          };
-          modules = [
-            ./home
-            agenix.homeManagerModules.default
-            (
-              { config, pkgs, ... }:
-              {
-                nixpkgs.overlays = [ nix-vscode-extensions.overlays.default ];
-              }
-            )
-          ];
-        };
-      };
-
       nixosConfigurations = {
         thooloohive = lib.nixosSystem {
           system = "x86_64-linux";
@@ -74,9 +57,22 @@
             ./host
             agenix.nixosModules.default
             {
+              nixpkgs.overlays = [
+                llm-agents.overlays.shared-nixpkgs
+                nix-vscode-extensions.overlays.default
+              ];
               environment.systemPackages = [ agenix.packages.x86_64-linux.default ];
             }
             lanzaboote.nixosModules.lanzaboote
+            home-manager.nixosModules.default
+            {
+              home-manager = {
+                useGlobalPkgs = true;
+                useUserPackages = true;
+                extraSpecialArgs = { inherit modules; };
+                users.thoolooexpress = ./home;
+              };
+            }
           ];
         };
       };

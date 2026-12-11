@@ -27,4 +27,5 @@ in
   "thoolooframe-openrouter-key.age".publicKeys = [ thoolooframe-user ];
   "thooloocraft-hermes-env.age".publicKeys = users ++ [ thooloocraft-system ];
   "thoolooexpress-login-hashed-password-2.age".publicKeys = systems;
+  "thooloohive-openrouter-key.age".publicKeys = [ thooloohive-system ];
 }
